@@ -145,7 +145,7 @@ describe("the status line and the strip", () => {
 
 describe("a Claude worker's transcript", () => {
 	test("an entry keeps its key when the control plane's window drops an entry this client does not know", () => {
-		const read = (entries: unknown[], dropped: number) => parseConversation({ kind: "claude", entries, dropped, readAt: 1, working: false }, "nexus conversation");
+		const read = (entries: unknown[], dropped: number) => parseConversation({ kind: "worker", entries, dropped, readAt: 1, working: false }, "nexus conversation");
 		const prompt = { kind: "prompt", at: 1, text: "Fix the probe", from: "person" };
 		const reply = { kind: "reply", text: "Done." };
 		const keyOf = (items: ReturnType<typeof claudeItems>, text: string) => items.find((i) => i.kind === "assistant" && contentText(i.message.content) === text)?.key;
@@ -157,7 +157,7 @@ describe("a Claude worker's transcript", () => {
 
 	test("a pull request Claude opened shows once, however often Claude Code wrote its record", () => {
 		const pr = (number: number) => ({ kind: "pull-request", at: 1, number, url: `https://github.com/acme/probe/pull/${number}`, repository: "acme/probe" });
-		const items = claudeItems(parseConversation({ kind: "claude", entries: [pr(12), { kind: "reply", text: "Opened it." }, pr(12), pr(13)], dropped: 0, readAt: 1, working: false }, "nexus conversation"), null);
+		const items = claudeItems(parseConversation({ kind: "worker", entries: [pr(12), { kind: "reply", text: "Opened it." }, pr(12), pr(13)], dropped: 0, readAt: 1, working: false }, "nexus conversation"), null);
 		expect(items.flatMap((i) => (i.kind === "notice" ? [i.text] : []))).toEqual([
 			"Opened pull request #12: https://github.com/acme/probe/pull/12",
 			"Opened pull request #13: https://github.com/acme/probe/pull/13",

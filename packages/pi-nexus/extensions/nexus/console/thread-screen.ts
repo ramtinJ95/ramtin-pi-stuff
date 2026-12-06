@@ -445,7 +445,7 @@ export class ThreadScreen implements Component, Focusable {
 
 	/** Whether the thread's worker is Claude Code, so its conversation and run come from its transcript. */
 	private get isClaude(): boolean {
-		return this.detail?.claudeWorker !== undefined;
+		return this.detail?.worker !== undefined;
 	}
 
 	/**
@@ -496,7 +496,7 @@ export class ThreadScreen implements Component, Focusable {
 	/** The conversation's rows: the watch's entries, or a Claude worker's transcript once it is read. */
 	private items() {
 		if (!this.isClaude) return conversationItems(this.view.entries, this.view.live);
-		return this.claude === undefined ? [] : claudeItems(this.claude, this.detail!.claudeWorker!.model);
+		return this.claude === undefined ? [] : claudeItems(this.claude, this.detail!.worker!.model);
 	}
 
 	/** The run, which for a Claude worker its transcript says, as the watch reports its run idle. */
@@ -671,8 +671,8 @@ export class ThreadScreen implements Component, Focusable {
 			this.editor.addToHistory(steer ? `/steer ${text}` : text);
 			this.outgoing = undefined;
 			this.scrolls.conversation.following = true;
-			if ("claude" in sent) {
-				const { outcome, resumed } = sent.claude;
+			if ("worker" in sent) {
+				const { outcome, resumed } = sent.worker;
 				this.say(`${outcome === "queued" ? "Queued for Claude, which takes it at its next step." : "Sent to Claude."}${resumed ? " Its session was resumed to take it." : ""}`);
 			}
 		} catch (err) {
@@ -1193,7 +1193,7 @@ export class ThreadScreen implements Component, Focusable {
 			parts.push(`${outputs} ${outputs === 1 ? "output" : "outputs"}`);
 		}
 		const left = parts.join(" · ");
-		const worker = d?.claudeWorker;
+		const worker = d?.worker;
 		const model = worker === undefined ? (modelOf(this.view.entries) ?? "") : `Claude Code · ${worker.model ?? "unknown"}`;
 		const room = width - visibleWidth(left) - visibleWidth(model);
 		const line2 = room >= 2 ? `${left}${" ".repeat(room)}${model}` : left;

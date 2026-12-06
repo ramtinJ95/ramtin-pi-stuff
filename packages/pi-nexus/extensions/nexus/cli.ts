@@ -518,7 +518,7 @@ export interface ClaudeThread {
 /** A Claude worker thread's details and transcript, or undefined for a thread whose agent is Nexus's, which a watch reports. */
 export async function readClaudeThread(nexus: Nexus, thread: string, signal?: AbortSignal): Promise<ClaudeThread | undefined> {
 	const detail = await showThread(nexus, thread, signal);
-	if (detail.claudeWorker === undefined) return undefined;
+	if (detail.worker === undefined) return undefined;
 	return { detail, conversation: await readConversation(nexus, thread, signal) };
 }
 

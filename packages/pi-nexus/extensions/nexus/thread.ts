@@ -229,7 +229,7 @@ export const claudeState = (detail: ThreadDetail, c: ClaudeConversation): Thread
 export function hasWorkerEnded(detail: ThreadDetail, c: ClaudeConversation): boolean {
 	const state = claudeState(detail, c);
 	if (state.status === "archived" || state.status === "deleted" || state.run === "parked" || state.pylon === "failed" || state.failed !== null) return true;
-	return detail.claudeWorker?.state === "failed" || detail.claudeWorker?.state === "stalled";
+	return detail.worker?.state === "failed" || detail.worker?.state === "stalled";
 }
 
 /** The transcript entry kinds that show a turn: a prompt Claude took, a reply, a tool call or a turn's end. */
@@ -241,7 +241,7 @@ const turnKinds = new Set(["prompt", "reply", "tool", "turn"]);
  * caller saw it run, counts, since a worker still launching is idle with nothing in its transcript.
  */
 export function isWorkerIdle(detail: ThreadDetail, c: ClaudeConversation, sawWorking: boolean): boolean {
-	const launched = detail.claudeWorker?.state === "started" && (sawWorking || c.dropped > 0 || c.entries.some((e) => turnKinds.has(e.kind)));
+	const launched = detail.worker?.state === "started" && (sawWorking || c.dropped > 0 || c.entries.some((e) => turnKinds.has(e.kind)));
 	const state = claudeState(detail, c);
 	return launched && state.run === "idle" && state.queued === 0;
 }

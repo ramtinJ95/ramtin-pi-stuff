@@ -636,7 +636,7 @@ export type Composer =
 export function composerOf(state: ThreadState | undefined, detail: ThreadDetail | undefined): Composer {
 	const status = state?.status ?? detail?.thread.status;
 	if (status === "deleted") return { kind: "closed", reason: "The thread is deleted, so its conversation is gone." };
-	if (detail?.thread.conversationId === null && detail.claudeWorker === undefined) return { kind: "closed", reason: "This thread has no agent conversation." };
+	if (detail?.thread.conversationId === null && detail.worker === undefined) return { kind: "closed", reason: "This thread has no agent conversation." };
 	const gaveUp = state === undefined ? (detail?.pylon.failed ?? null) : state.failed;
 	if (gaveUp !== null) return { kind: "failed", failed: gaveUp, refused: detail?.pylon.retryRefused ?? null };
 	if (status === "archived") return { kind: "archived" };

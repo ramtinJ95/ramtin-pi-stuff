@@ -168,8 +168,8 @@ export type Review = Static<typeof Review>;
 export const ThreadDetail = Type.Object({
 	thread: Thread,
 	...seenFields,
-	/** Present for a thread whose worker is Claude Code, whose conversation `conversation` prints, never a watch. */
-	claudeWorker: Type.Optional(Type.Object({ model: Nullable(Type.String()), state: Type.String(), message: Type.Optional(Type.String()) })),
+	/** Present for a worker thread, whose conversation `conversation` prints, never a watch. */
+	worker: Type.Optional(Type.Object({ model: Nullable(Type.String()), state: Type.String(), message: Type.Optional(Type.String()) })),
 	desired: DesiredPhase,
 	pylon: Type.Object({
 		id: Type.String(),
@@ -213,10 +213,10 @@ export function parseDetail(value: unknown, what: string): ThreadDetail {
 	return parse(ThreadDetail, value, what);
 }
 
-/** The reply of `send`: the submission a Nexus agent takes, or what Claude did with the message. */
+/** The reply of `send`: the submission a Nexus agent takes, or what the worker did with the message. */
 export const Sent = Type.Union([
 	Type.Object({ submission: Type.Number() }),
-	Type.Object({ claude: Type.Object({ session: Type.String(), outcome: Type.String(), resumed: Type.Boolean() }) }),
+	Type.Object({ worker: Type.Object({ session: Type.String(), outcome: Type.String(), resumed: Type.Boolean() }) }),
 ]);
 export type Sent = Static<typeof Sent>;
 
@@ -248,7 +248,7 @@ export const claudeEntries = {
 export type ClaudeEntry = { [K in keyof typeof claudeEntries]: Static<(typeof claudeEntries)[K]> }[keyof typeof claudeEntries];
 
 const ClaudeConversation = Type.Object({
-	kind: Type.Literal("claude"),
+	kind: Type.Literal("worker"),
 	entries: Type.Array(Type.Unknown()),
 	/** How many older entries the control plane no longer keeps. */
 	dropped: Type.Number(),

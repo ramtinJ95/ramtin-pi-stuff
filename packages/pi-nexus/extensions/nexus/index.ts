@@ -207,12 +207,12 @@ class NexusSession {
 			case "send": {
 				const thread = await id(command.thread);
 				const sent = await sendText(nexus, thread, command.text, false, signal);
-				if (!("claude" in sent)) {
+				if (!("worker" in sent)) {
 					ctx.ui.notify(`Sent to ${thread}.`, "info");
 					return this.startFollow(thread, false);
 				}
 				// A watch never sees a Claude worker's reply, so nothing follows it.
-				const { outcome, resumed } = sent.claude;
+				const { outcome, resumed } = sent.worker;
 				const done = outcome === "queued" ? `Queued for Claude in ${thread}, which takes it at its next step.` : `Sent to Claude in ${thread}.`;
 				return ctx.ui.notify(`${done}${resumed ? " Its session was resumed to take it." : ""} /nexus open ${thread} shows its transcript.`, "info");
 			}
@@ -222,7 +222,7 @@ class NexusSession {
 				const heading = (line: string) => `${thread}${title ? ` ${title}` : ""}: ${line}`;
 				const detail = await showThread(nexus, thread, signal);
 				const decide = decisions(detail).map((reason) => `Needs you: ${reason}\n\n`).join("");
-				if (detail.claudeWorker !== undefined) {
+				if (detail.worker !== undefined) {
 					const [view, conversation] = await Promise.all([readThread(nexus, thread, signal), readConversation(nexus, thread, signal)]);
 					return this.note({ title: heading(stateLine({ ...view.state, run: conversation.working ? "working" : "idle" })), body: decide + claudeTranscript(conversation, 20_000) });
 				}
@@ -231,7 +231,7 @@ class NexusSession {
 			}
 			case "follow": {
 				const thread = await id(command.thread);
-				if ((await showThread(nexus, thread, signal)).claudeWorker !== undefined) {
+				if ((await showThread(nexus, thread, signal)).worker !== undefined) {
 					throw new NexusError("invalid", `nexus watch does not stream a Claude worker's transcript, so ${thread} cannot be followed. /nexus open ${thread} shows it.`);
 				}
 				return this.startFollow(thread, true);
