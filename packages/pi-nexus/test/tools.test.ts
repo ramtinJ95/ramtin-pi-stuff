@@ -139,7 +139,7 @@ describe("model tools", () => {
 	});
 
 	test("nexus_send says what Claude did with a message typed into its session", async () => {
-		const { call } = setup({ responses: { send: { claude: { session: "5e55", outcome: "queued", resumed: true } } } });
+		const { call } = setup({ responses: { send: { worker: { session: "5e55", outcome: "queued", resumed: true } } } });
 		expect(await call("nexus_send", { thread: idA, text: "also the docs" })).toEqual({ thread: idA, sent: true, claude: { outcome: "queued", resumed: true } });
 	});
 
@@ -460,13 +460,13 @@ describe("model tools", () => {
 	});
 
 	describe("a Claude Code worker thread", () => {
-		const conversation = (working: boolean, entries: unknown[]) => ({ kind: "claude", entries, dropped: 0, readAt: 9, working });
+		const conversation = (working: boolean, entries: unknown[]) => ({ kind: "worker", entries, dropped: 0, readAt: 9, working });
 		const asked = { kind: "prompt", at: 1, text: "Fix the probe", from: "person" };
 		const pr = { kind: "pull-request", at: 4, number: 12, url: "https://github.com/acme/probe/pull/12", repository: "acme/probe" };
 		const answered = [asked, { kind: "reply", at: 2, text: "Reading it." }, { kind: "prompt", at: 3, text: "A hook ran", from: "other" }, pr, { kind: "reply", at: 5, text: "Fixed." }, pr];
 
 		test("nexus_read gives its state, its launch and its transcript, without a watch", async () => {
-			const { call, calls } = setup({ responses: { show: { ...claudeDetail, claudeWorker: { model: "claude-opus-5-5", state: "started" } }, conversation: conversation(true, answered) } });
+			const { call, calls } = setup({ responses: { show: { ...claudeDetail, worker: { model: "claude-opus-5-5", state: "started" } }, conversation: conversation(true, answered) } });
 			expect(await call("nexus_read", { thread: idA })).toEqual({
 				thread: idA,
 				status: "active",
@@ -503,8 +503,8 @@ describe("model tools", () => {
 		});
 
 		test("nexus_wait settles at once on a failed launch, with its diagnostic, and on a thread that cannot run on", async () => {
-			const stalled = { ...claudeDetail, claudeWorker: { model: null, state: "stalled", message: "pane: claude: command not found" } };
-			const archived = { ...claudeDetail, thread: { ...claudeDetail.thread, status: "archived" }, claudeWorker: { model: null, state: "starting" } };
+			const stalled = { ...claudeDetail, worker: { model: null, state: "stalled", message: "pane: claude: command not found" } };
+			const archived = { ...claudeDetail, thread: { ...claudeDetail.thread, status: "archived" }, worker: { model: null, state: "starting" } };
 			for (const [show, worker] of [[stalled, { state: "stalled", model: null, message: "pane: claude: command not found" }], [archived, { state: "starting", model: null }]] as const) {
 				const { call, calls } = setup({ responses: { show, conversation: conversation(false, []) } });
 				expect(await call("nexus_wait", { thread: idA })).toMatchObject({ settled: true, worker, reply: null });
@@ -533,7 +533,7 @@ describe("model tools", () => {
 		});
 
 		test("nexus_read shows a result whose call the window dropped", async () => {
-			const orphan = { kind: "claude", entries: [{ kind: "result", at: 3, toolUseId: "toolu_0", output: "FAIL: expected 1 but got 2", isError: true }, { kind: "reply", at: 4, text: "The test fails." }], dropped: 40, readAt: 9, working: false };
+			const orphan = { kind: "worker", entries: [{ kind: "result", at: 3, toolUseId: "toolu_0", output: "FAIL: expected 1 but got 2", isError: true }, { kind: "reply", at: 4, text: "The test fails." }], dropped: 40, readAt: 9, working: false };
 			const { call } = setup({ responses: { show: claudeDetail, conversation: orphan } });
 			expect((await call("nexus_read", { thread: idA })).conversation).toBe("(40 older entries are not kept)\n\n[tool result] (failed)\nFAIL: expected 1 but got 2\n\nThe test fails.");
 		});
@@ -545,8 +545,8 @@ describe("model tools", () => {
 		});
 
 		test("nexus_wait does not take a worker still launching for one that settled", async () => {
-			const launching = { kind: "claude", entries: [], dropped: 0, readAt: null, working: false };
-			const { call, calls } = setup({ responses: { show: { ...claudeDetail, claudeWorker: { model: null, state: "starting" } }, conversation: launching } });
+			const launching = { kind: "worker", entries: [], dropped: 0, readAt: null, working: false };
+			const { call, calls } = setup({ responses: { show: { ...claudeDetail, worker: { model: null, state: "starting" } }, conversation: launching } });
 			expect(await call("nexus_wait", { thread: idA, timeout_seconds: 3 })).toMatchObject({ settled: false, timed_out: true, worker: { state: "starting" }, reply: null });
 			expect(calls().filter((c) => c[0] === "conversation")).toHaveLength(2);
 		});

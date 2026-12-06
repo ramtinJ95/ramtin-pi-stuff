@@ -47,7 +47,7 @@ const stateFields = (state: ThreadState | undefined) =>
 	};
 
 /** A Claude Code worker's launch for the model, a failed one with the newest lines of its diagnostic. */
-const workerFields = ({ claudeWorker: worker }: ThreadDetail) =>
+const workerFields = ({ worker }: ThreadDetail) =>
 	worker ? { worker: { state: worker.state, model: worker.model, ...(worker.message ? { message: keepTail(worker.message, 1_000) } : {}) } } : {};
 
 /**
@@ -159,7 +159,7 @@ export function nexusTools(nexus: Nexus) {
 			async (params, signal) => {
 				const thread = await threadId(nexus, required(params.thread, "thread"), signal);
 				const sent = await sendText(nexus, thread, required(params.text, "text"), false, signal);
-				return { thread, sent: true, ...("claude" in sent ? { claude: { outcome: sent.claude.outcome, resumed: sent.claude.resumed } } : {}) };
+				return { thread, sent: true, ...("worker" in sent ? { claude: { outcome: sent.worker.outcome, resumed: sent.worker.resumed } } : {}) };
 			},
 		),
 		jsonTool(

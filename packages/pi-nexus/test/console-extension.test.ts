@@ -622,7 +622,7 @@ describe("console", () => {
 	describe("a Claude worker's thread", () => {
 		const claude = (conversation = claudeConversation): Scenario => ({
 			...scenario,
-			responses: { ...scenario.responses, show: claudeDetail, conversation, send: { claude: { session: "5e55", outcome: "queued", resumed: false } } },
+			responses: { ...scenario.responses, show: claudeDetail, conversation, send: { worker: { session: "5e55", outcome: "queued", resumed: false } } },
 			watch: [{ event: reset(idA, []) }, { event: state(idA, claudeIdle) }],
 		});
 		const reads = (n: ReturnType<typeof load>) => n.calls().filter((c) => c[0] === "conversation").length;

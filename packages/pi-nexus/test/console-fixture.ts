@@ -86,13 +86,13 @@ export const claudeDetail: ThreadDetail = {
 	...detail,
 	thread: { ...detail.thread, title: "Claude fixes the probe", agentTurnRunning: false, conversationId: null },
 	attention: "working",
-	claudeWorker: { model: "claude-opus-5-5", state: "started" },
+	worker: { model: "claude-opus-5-5", state: "started" },
 };
 export const claudeIdle: ThreadState = { ...working, run: "idle", queued: 0 };
 
 /** Claude at work: a prompt, a reply, a finished and a running tool call, a background task, and a queued message. */
 export const claudeConversation: ClaudeConversation = {
-	kind: "claude",
+	kind: "worker",
 	entries: ([
 		{ kind: "prompt", at: asked, text: "Fix the retry in probe.ts so it backs off.", from: "person" },
 		{ kind: "reply", text: "I'll read the probe first." },

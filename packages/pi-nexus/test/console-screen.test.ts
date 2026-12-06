@@ -193,11 +193,11 @@ describe("a Claude worker's thread", () => {
 	});
 
 	test("the composer sends to Claude and says when Claude queued the message", async () => {
-		const s = claude({ claude: { session: "5e55", outcome: "queued", resumed: true } });
+		const s = claude({ worker: { session: "5e55", outcome: "queued", resumed: true } });
 		await s.type("and the changelog");
 		expect(s.sent.map((m) => m.text)).toEqual(["and the changelog"]);
 		expect(s.text()).toContain("Queued for Claude, which takes it at its next step. Its session was resumed to take it.");
-		const idle = claude({ claude: { session: "5e55", outcome: "sent", resumed: false } });
+		const idle = claude({ worker: { session: "5e55", outcome: "sent", resumed: false } });
 		await idle.type("/steer look at the docs too");
 		expect(idle.sent.map((m) => m.text)).toEqual(["look at the docs too"]);
 		expect(idle.text()).toContain("Sent to Claude.");

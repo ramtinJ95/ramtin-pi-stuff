@@ -237,13 +237,13 @@ describe("/nexus", () => {
 	});
 
 	describe("a Claude worker's thread", () => {
-		const claude = { ...detail, thread: { ...detail.thread, conversationId: null }, claudeWorker: { model: "claude-opus-5-5", state: "started" } };
+		const claude = { ...detail, thread: { ...detail.thread, conversationId: null }, worker: { model: "claude-opus-5-5", state: "started" } };
 
 		test("send says what Claude did with the message and follows nothing, since a watch never sees Claude's reply", async () => {
-			const n = load({ responses: { threads, show: claude, send: { claude: { session: "5e55", outcome: "queued", resumed: true } } } });
+			const n = load({ responses: { threads, show: claude, send: { worker: { session: "5e55", outcome: "queued", resumed: true } } } });
 			await n.run(`send ${idA} also the docs`);
 			expect(n.notified).toContainEqual([`Queued for Claude in ${idA}, which takes it at its next step. Its session was resumed to take it. /nexus open ${idA} shows its transcript.`, "info"]);
-			const sent = load({ responses: { threads, send: { claude: { session: "5e55", outcome: "sent", resumed: false } } } });
+			const sent = load({ responses: { threads, send: { worker: { session: "5e55", outcome: "sent", resumed: false } } } });
 			await sent.run(`send ${idA} hi`);
 			expect(sent.notified).toContainEqual([`Sent to Claude in ${idA}. /nexus open ${idA} shows its transcript.`, "info"]);
 			await new Promise((resolve) => setTimeout(resolve, 100));
@@ -263,7 +263,7 @@ describe("/nexus", () => {
 		test("show puts each reason a review left to the person, and each question for them, before the transcript", async () => {
 			const review = { id: "rv-0a1b2c3d", reviewer: "th-0000000000ee", models: { reviewer: "gpt-6" }, maxRounds: 3, rounds: [], land: null, phase: { kind: "needs-person", reasons: ["The merge policy held the landing."] } };
 			const questions = [{ id: "qn-ask", thread: idA, text: "Which database?", answerer: "person", askedAt: 3, answer: null, ask: { questions: [] } }];
-			const conversation = { kind: "claude", entries: [{ kind: "reply", at: 4, text: "Fixed." }], dropped: 0, readAt: 6, working: false };
+			const conversation = { kind: "worker", entries: [{ kind: "reply", at: 4, text: "Fixed." }], dropped: 0, readAt: 6, working: false };
 			const n = load({ responses: { threads, show: { ...claude, attention: "decision", review, questions }, conversation }, watch: [{ event: reset(idA, []) }, { event: state(idA, idle) }], watchHold: true });
 			await n.run(`show ${idA}`);
 			expect(n.notes).toEqual([{ title: `${idA}: active, agent idle, pylon running`, body: "Needs you: The merge policy held the landing.\n\nNeeds you: Which database? (answer it on the dashboard)\n\nFixed." }]);
@@ -271,7 +271,7 @@ describe("/nexus", () => {
 
 		test("show notes Claude's transcript as the CLI renders it", async () => {
 			const conversation = {
-				kind: "claude",
+				kind: "worker",
 				entries: [
 					{ kind: "prompt", at: 1, text: "Fix the probe", from: "person" },
 					{ kind: "tool", at: 2, id: "toolu_1", name: "Bash", input: { command: "npm test" } },

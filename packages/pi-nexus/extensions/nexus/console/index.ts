@@ -443,7 +443,7 @@ export class Console {
 		let attaching = false;
 		let claudeSeen: string | undefined;
 		const readClaude = async (): Promise<void> => {
-			if (claudeStopped || attaching || signal.aborted || latest?.claudeWorker === undefined) return;
+			if (claudeStopped || attaching || signal.aborted || latest?.worker === undefined) return;
 			if (claudeRead !== undefined) return void (claudeRead.again = true);
 			const read = (claudeRead = { again: false });
 			clearTimeout(claudeTimer);
@@ -468,7 +468,7 @@ export class Console {
 		};
 		/** Reads the transcript again when the details show a turn ended, its attention or the pylon changed. */
 		const claudeChanged = (detail: ThreadDetail) => {
-			if (detail.claudeWorker === undefined) return;
+			if (detail.worker === undefined) return;
 			const seen = JSON.stringify([detail.lastReplyAt, detail.attention, detail.thread.lastAgentActivityAt, detail.thread.status, detail.pylon.actualState]);
 			if (seen === claudeSeen) return;
 			claudeSeen = seen;
@@ -516,7 +516,7 @@ export class Console {
 			actions: {
 				async send(text, steer, requestId) {
 					const sent = await sendText(nexus, thread, text, steer, signal, requestId);
-					if ("claude" in sent) void readClaude();
+					if ("worker" in sent) void readClaude();
 					return sent;
 				},
 				async act(action: Action) {

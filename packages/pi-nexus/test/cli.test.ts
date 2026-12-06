@@ -17,9 +17,9 @@ const changes = { base: { kind: "turn", commit: "5a1e" }, files: [], truncated: 
 describe("the CLI's shared seen state", () => {
 	test("rows and details carry when the reply came, when it was seen and what the thread wants", async () => {
 		const shared = { seenAt: 1_000, lastReplyAt: 2_000, attention: "reply" };
-		const n = nexus({ responses: { threads: [row(idA, shared)], show: { ...detail, ...shared, claudeWorker: { model: "claude-opus-5-5", state: "started" } } } });
+		const n = nexus({ responses: { threads: [row(idA, shared)], show: { ...detail, ...shared, worker: { model: "claude-opus-5-5", state: "started" } } } });
 		expect(await listThreads(n.nexus)).toEqual([expect.objectContaining(shared)]);
-		expect(await showThread(n.nexus, idA)).toMatchObject({ ...shared, claudeWorker: { model: "claude-opus-5-5", state: "started" } });
+		expect(await showThread(n.nexus, idA)).toMatchObject({ ...shared, worker: { model: "claude-opus-5-5", state: "started" } });
 	});
 
 	test("an attention value added later still lists the thread", async () => {
@@ -99,7 +99,7 @@ describe("the CLI's latest-turn base", () => {
 
 describe("the CLI's Claude worker transcript", () => {
 	const conversation = {
-		kind: "claude",
+		kind: "worker",
 		session: "5e55",
 		entries: [
 			{ kind: "prompt", at: 1, text: "Fix the probe", from: "person" },
@@ -132,7 +132,7 @@ describe("the CLI's Claude worker transcript", () => {
 
 	test("send returns the submission, or what Claude did with the message", async () => {
 		expect(await sendText(nexus({ responses: { send: { submission: 7 } } }).nexus, idA, "hi", false)).toEqual({ submission: 7 });
-		const claude = { claude: { session: "5e55", outcome: "queued", resumed: true } };
+		const claude = { worker: { session: "5e55", outcome: "queued", resumed: true } };
 		expect(await sendText(nexus({ responses: { send: claude } }).nexus, idA, "hi", false)).toEqual(claude);
 		await expect(sendText(nexus({ responses: { send: null } }).nexus, idA, "hi", false)).rejects.toThrow("nexus send breaks the contract");
 	});
