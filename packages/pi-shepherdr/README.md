@@ -225,9 +225,9 @@ Shepherdr works without Notes or PCC. A target without active Notes sharing stil
 
 On first load, Shepherdr installs three editable profiles:
 
-- `general` uses `openai-codex/gpt-6-sol` with `high` thinking for implementation
-- `explorer` uses `openai-codex/gpt-6-luna` with `high` thinking for read-only discovery
-- `reviewer` uses `openai-codex/gpt-6-luna` with `xhigh` thinking for generic read-only review
+- `general` uses `openai-codex/gpt-6.3-astra` with `high` thinking for implementation
+- `explorer` uses `openai-codex/gpt-6.3-astra` with `high` thinking for read-only discovery
+- `reviewer` uses `openai-codex/gpt-6.3-astra` with `xhigh` thinking for generic read-only review
 
 Use `general` sparingly, mainly when requested or while orchestration is active. For work in the controller's repository, create and prepare a dedicated worktree, then pass it as `cwd`.
 
