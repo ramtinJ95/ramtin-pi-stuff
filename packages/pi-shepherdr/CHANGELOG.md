@@ -1,5 +1,11 @@
 # @howaboua/pi-shepherdr
 
+## 0.2.29
+
+### Patch Changes
+
+- [#7](https://github.com/ramtinJ95/ramtin-pi-stuff/pull/7) [`543d147`](https://github.com/ramtinJ95/ramtin-pi-stuff/commit/543d1470045a7ca0ba09a5138210df6f60e7304d) Thanks [@ramtinJ95](https://github.com/ramtinJ95)! - Default bundled `general`, `explorer`, and `reviewer` Pi worker profiles to `openai-codex/gpt-6.3-astra`.
+
 ## 0.2.28
 
 ### Patch Changes

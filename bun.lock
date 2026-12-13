@@ -141,7 +141,7 @@
     },
     "packages/pi-shepherdr": {
       "name": "@ramtinj95/pi-shepherdr",
-      "version": "0.2.28",
+      "version": "0.2.29",
       "dependencies": {
         "@howaboua/pi-agent-board": "0.0.5",
       },
